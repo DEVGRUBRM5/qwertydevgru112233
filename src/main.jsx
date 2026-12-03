@@ -36,8 +36,23 @@ const fetchSession = async () => {
   }
 
   const data = await response.json().catch(() => ({}));
-  if (response.ok && data.ok && data.user) return data;
-  return { ok: false, ...data };
+  if (response.ok && data?.ok && data?.user) return data;
+
+  // Сервер (или хостинг) может ответить иначе, чем ожидает клиент — например,
+  // Vercel при отсутствии функции возвращает { code, message }. Никогда не
+  // протаскиваем произвольные поля в объект, который потом может попасть в
+  // рендер; собираем понятное текстовое сообщение об ошибке.
+  const message =
+    typeof data?.error === "string"
+      ? data.error
+      : data?.error
+        ? JSON.stringify(data.error)
+        : typeof data?.message === "string"
+          ? data.message
+          : data?.code
+            ? `${data.code}${data?.message ? `: ${data.message}` : ""}`
+            : `Панель ответила кодом HTTP ${response.status}.`;
+  return { ok: false, configured: data?.configured !== false, error: message };
 };
 
 function AuthGate() {
@@ -62,7 +77,9 @@ function AuthGate() {
 
       setUser(null);
       setState("out");
-      if (data.error && data.error !== "Требуется вход через Discord.") setError(data.error);
+      const errorMessage =
+        typeof data.error === "string" ? data.error : data.error ? JSON.stringify(data.error) : "";
+      if (errorMessage && errorMessage !== "Требуется вход через Discord.") setError(errorMessage);
     } catch (failure) {
       setState("out");
       setConfigured(true);
@@ -131,7 +148,7 @@ function AuthGate() {
             </div>
           ) : (
             <>
-              {error ? <p className="alert" role="alert">{error}</p> : null}
+              {error ? <p className="alert" role="alert">{String(error)}</p> : null}
 
               {!configured ? (
                 <p className="alert alert-warn" role="alert">

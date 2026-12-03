@@ -68,14 +68,18 @@ const request = async (url, init) => {
   if (response.status === 401) {
     throw new Error("Сессия истекла. Обновите страницу и войдите через Discord заново.");
   }
-  if (!response.ok || data.ok === false) {
+  if (!response.ok || data?.ok === false) {
     const message =
-      typeof data.error === "string"
+      typeof data?.error === "string"
         ? data.error
-        : data.error
+        : data?.error
           ? JSON.stringify(data.error)
-          : `Панель ответила кодом HTTP ${response.status}.`;
-    throw new Error(message);
+          : typeof data?.message === "string"
+            ? data.message
+            : data?.code
+              ? `${data.code}${data?.message ? `: ${data.message}` : ""}`
+              : `Панель ответила кодом HTTP ${response.status}.`;
+    throw new Error(String(message));
   }
   return data;
 };
@@ -218,8 +222,8 @@ function SummaryTab({ onOpenTab }) {
         </div>
       </section>
 
-      {error ? <p className="alert" role="alert">{error}</p> : null}
-      {notice ? <p className="alert alert-ok" role="status">{notice}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
+      {notice ? <p className="alert alert-ok" role="status">{String(notice)}</p> : null}
 
       {health ? (
         <section className="health">
@@ -479,14 +483,14 @@ function Application({ application, onStatus, onDelete, onCopy, copiedKey, busy,
       {roleGrant ? (
         <div className={roleGrant.status === "granted" ? "grant grant-ok" : "grant grant-fail"}>
           <span className="mono label">РОЛЬ В DISCORD</span>
-          <p>{roleGrant.message}</p>
+          <p>{String(roleGrant.message ?? "")}</p>
         </div>
       ) : null}
 
       {dm ? (
         <div className={dm.status === "sent" ? "grant grant-ok" : "grant grant-fail"}>
           <span className="mono label">УВЕДОМЛЕНИЕ В ЛС</span>
-          <p>{dm.message}</p>
+          <p>{String(dm.message ?? "")}</p>
         </div>
       ) : null}
 
@@ -714,7 +718,7 @@ function ApplicationsTab() {
         </div>
       </div>
 
-      {error ? <p className="alert" role="alert">{error}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
 
       {state === "ready" && visible.length === 0 ? (
         <p className="empty">
@@ -947,8 +951,8 @@ function MembersTab({ roster, state, error, onReload, onPatchMember, initialSele
         </div>
       </div>
 
-      {roster?.warning ? <p className="notice">{roster.warning}</p> : null}
-      {error ? <p className="alert" role="alert">{error}</p> : null}
+      {roster?.warning ? <p className="notice">{String(roster.warning)}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
 
       <div className="controls">
         <input
@@ -1003,7 +1007,7 @@ function MembersTab({ roster, state, error, onReload, onPatchMember, initialSele
           ) : null}
 
           {selectedId && detailState === "loading" ? <p className="empty">Загружаем карточку участника…</p> : null}
-          {detailError ? <p className="notice">{detailError}</p> : null}
+          {detailError ? <p className="notice">{String(detailError)}</p> : null}
 
           {detail?.member ? (
             <>
@@ -1392,7 +1396,7 @@ function PointsTab({ roster, rosterState, onReloadRoster }) {
         </button>
       </div>
 
-      {error ? <p className="alert" role="alert">{error}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
       {flash ? <p className="alert alert-ok">{flash}</p> : null}
 
       {rosterState === "loading" || rosterState === "idle" ? (
@@ -1933,7 +1937,7 @@ function ReprimandsTab({ roster, rosterState, onReloadRoster, initialMemberId, o
         </div>
       </div>
 
-      {error ? <p className="alert" role="alert">{error}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
       {flash ? <p className="alert alert-ok">{flash}</p> : null}
 
       <div className="controls">
@@ -2468,7 +2472,7 @@ function AnnouncementsTab({ onOpenTab }) {
         </div>
       </div>
 
-      {error ? <p className="alert" role="alert">{error}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
       {flash ? <p className="alert alert-ok">{flash}</p> : null}
 
       <div className="points-grid">
@@ -2647,7 +2651,7 @@ function AnnouncementsTab({ onOpenTab }) {
                             {event.announcement.status === "sent" ? "В КАНАЛЕ" : "ОШИБКА"}
                           </span>
                           {event.announcement.error ? (
-                            <span className="cell-note">{event.announcement.error}</span>
+                            <span className="cell-note">{String(event.announcement.error)}</span>
                           ) : null}
                         </>
                       ) : (
@@ -2937,7 +2941,7 @@ function ReportsTab() {
         </button>
       </div>
 
-      {error ? <p className="alert" role="alert">{error}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
       {flash ? <p className="alert alert-ok" role="status">{flash}</p> : null}
 
       <div className="reports-grid">
@@ -3198,7 +3202,7 @@ function AuditTab() {
         </div>
       </section>
 
-      {error ? <p className="alert" role="alert">{error}</p> : null}
+      {error ? <p className="alert" role="alert">{String(error)}</p> : null}
 
       {state === "ready" && !visible.length ? (
         <p className="empty">Журнал пуст — действия начнут записываться сразу после первого изменения.</p>
@@ -3223,7 +3227,7 @@ function AuditTab() {
                     </td>
                     <td><span className="pill pill-reviewing">{entry.action}</span></td>
                     <td className="mono">{entry.target || "—"}</td>
-                    <td>{entry.details || "—"}</td>
+                    <td>{entry?.details != null ? String(entry.details) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
