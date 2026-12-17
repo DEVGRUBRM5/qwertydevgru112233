@@ -18,12 +18,6 @@ const AUTO_REFRESH_MS = 30_000;
 
 // Сотрудники с доступом к панели: выговаривает и начисляет конкретный человек,
 // а не безличная «ПАНЕЛЬ».
-const PANEL_STAFF = [
-  { id: "1301180638979817484", name: "Void" },
-  { id: "1559200378657050660", name: "ZarMetik" },
-  { id: "724886723082977290", name: "Shvartz" }
-];
-
 const formatStamp = (iso) => {
   if (!iso) return "—";
   try {
@@ -1146,6 +1140,7 @@ function MembersTab({ roster, state, error, onReload, onPatchMember, initialSele
                     onChange={(event) => setPointsAuthor(event.target.value)}
                     placeholder="Кто начислил баллы"
                     aria-label="Кто начислил баллы"
+                    autoComplete="off"
                   />
                   <input
                     type="text"
@@ -2055,6 +2050,7 @@ function ReprimandsTab({ roster, rosterState, onReloadRoster, initialMemberId, o
               onChange={(event) => setAuthor(event.target.value)}
               placeholder="Кто выдал выговор"
               aria-label="Кто выдал выговор"
+              autoComplete="off"
             />
             <button type="button" className="btn btn-sm" onClick={submit} disabled={busy === "create"}>
               {busy === "create" ? "ФИКСИРУЕМ" : "ЗАФИКСИРОВАТЬ"}
@@ -2284,7 +2280,6 @@ function AnnouncementsTab({ onOpenTab }) {
   });
 
   const types = data?.types || [];
-  const announcers = data?.announcers || [];
   const channel = data?.announceChannel || {};
   const events = data?.events || [];
   const announced = events.filter((event) => event.announcement);
@@ -2305,14 +2300,9 @@ function AnnouncementsTab({ onOpenTab }) {
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
-    if (!announcers.length) return;
-
-    setAnnouncer((current) => {
-      if (current) return current;
-      const saved = window.localStorage.getItem(ANNOUNCER_STORAGE) || "";
-      return saved || announcers[0]?.id || "";
-    });
-  }, [announcers]);
+    const saved = window.localStorage.getItem(ANNOUNCER_STORAGE) || "";
+    if (saved) setAnnouncer(saved);
+  }, []);
 
   const changeAnnouncer = (value) => {
     setAnnouncer(value);
@@ -2556,6 +2546,7 @@ function AnnouncementsTab({ onOpenTab }) {
               onChange={(event) => changeAnnouncer(event.target.value)}
               placeholder="Кто объявляет ивент"
               aria-label="Кто объявляет ивент"
+              autoComplete="off"
             />
             <button type="button" className="btn btn-sm" onClick={publish} disabled={busy === "publish"}>
               {busy === "publish" ? "ПУБЛИКУЕМ" : "ОБЪЯВИТЬ В КАНАЛ"}
@@ -2754,7 +2745,7 @@ const reportDefaults = () => ({
   body: "",
   attendees: "",
   photos: "",
-      author: ""
+  author: ""
 });
 
 function ReportsTab() {
@@ -2972,6 +2963,7 @@ function ReportsTab() {
               onChange={(event) => update("author", event.target.value)}
               placeholder="Подпись"
               aria-label="Подпись"
+              autoComplete="off"
             />
             <button type="button" className="chip chip-warn" onClick={insertTemplate}>
               ВСТАВИТЬ ШАБЛОН
