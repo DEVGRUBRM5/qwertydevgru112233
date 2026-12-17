@@ -128,24 +128,24 @@ export const resolveRedirectUri = (req) => {
   const config = getAuthConfig();
 
   if (config.redirectUri) {
-    // Штатный адрес возврата.
-    if (/\/api\/auth\/callback$/.test(config.redirectUri)) return config.redirectUri;
-
-    // В Discord мог быть прописан корень сайта. Тогда код приходит на "/",
-    // а клиент перебрасывает его на /api/auth/callback.
+    // Явно заданный адрес возврата используем как есть — с любым путём:
+    // корень сайта, /api/auth/callback или /api/auth/discord/callback.
     try {
-      const parsed = new URL(config.redirectUri);
-      if (parsed.pathname === "/" || parsed.pathname === "") return config.redirectUri;
+      new URL(config.redirectUri);
+      return config.redirectUri;
     } catch {
       /* некорректный URL — игнорируем и собираем адрес сами */
     }
   }
 
-  if (config.publicUrl) return `${config.publicUrl}/api/auth/callback`;
+  if (config.publicUrl) return `${config.publicUrl}/`;
 
   const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() || (isSecureRequest(req) ? "https" : "http");
   const host = String(req.headers["x-forwarded-host"] || req.headers.host || "localhost:5174").split(",")[0].trim();
-  return `${proto}://${host}/api/auth/callback`;
+  // В Discord у этого приложения зарегистрирован корень сайта (например,
+  // http://localhost:5174/). Код приходит на "/", а oauthBounce в клиенте
+  // перебрасывает его на /api/auth/callback — поэтому используем корень.
+  return `${proto}://${host}/`;
 };
 
 export const buildAuthorizeUrl = (state, redirectUri) => {

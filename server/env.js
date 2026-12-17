@@ -59,7 +59,9 @@ export function loadLocalEnv() {
     return;
   }
 
+  // Локально `.env` — источник истины: перезаписываем даже уже заданные
+  // значения, иначе правка файла не подхватывается до перезапуска сервера.
   for (const [key, value] of Object.entries(cachedValues)) {
-    if (!process.env[key]) process.env[key] = value;
+    process.env[key] = value;
   }
 }

@@ -7,7 +7,10 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:3000": "vite --port 3000 --strictPort",
+    "dev:5173": "vite --port 5173 --strictPort",
+    "dev:5174": "vite --port 5174 --strictPort",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/*.test.js"

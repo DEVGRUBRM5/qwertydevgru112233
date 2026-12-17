@@ -155,7 +155,7 @@ async function handleAuth(req, res, url) {
     return redirect(res, target);
   }
 
-  if (path === "/api/auth/callback") {
+  if (path === "/api/auth/callback" || path === "/api/auth/discord/callback") {
     if (method !== "GET") return methodNotAllowed(res, ["GET"]);
 
     const code = url.searchParams.get("code") || "";
