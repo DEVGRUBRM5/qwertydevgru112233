@@ -1140,15 +1140,13 @@ function MembersTab({ roster, state, error, onReload, onPatchMember, initialSele
                   </button>
                 </div>
                 <div className="inline-form">
-                  <select
+                  <input
+                    type="text"
                     value={pointsAuthor}
                     onChange={(event) => setPointsAuthor(event.target.value)}
+                    placeholder="Кто начислил баллы"
                     aria-label="Кто начислил баллы"
-                  >
-                    {PANEL_STAFF.map((staff) => (
-                      <option key={staff.id} value={staff.name}>{staff.name}</option>
-                    ))}
-                  </select>
+                  />
                   <input
                     type="text"
                     value={comment}
@@ -1233,7 +1231,7 @@ function PointsTab({ roster, rosterState, onReloadRoster }) {
   const [reason, setReason] = useState("");
   const [comment, setComment] = useState("");
   const [eventId, setEventId] = useState("");
-  const [pointsAuthor, setPointsAuthor] = useState(PANEL_STAFF[0].name);
+  const [pointsAuthor, setPointsAuthor] = useState("");
   const [confirmDelete, setConfirmDelete] = useState("");
 
   const members = roster?.members || [];
@@ -1474,15 +1472,13 @@ function PointsTab({ roster, rosterState, onReloadRoster }) {
           </div>
 
           <div className="inline-form">
-            <select
+            <input
+              type="text"
               value={pointsAuthor}
               onChange={(event) => setPointsAuthor(event.target.value)}
+              placeholder="Кто начислил баллы"
               aria-label="Кто начислил баллы"
-            >
-              {PANEL_STAFF.map((staff) => (
-                <option key={staff.id} value={staff.name}>{staff.name}</option>
-              ))}
-            </select>
+            />
             <input
               type="text"
               value={comment}
@@ -1693,7 +1689,7 @@ function ReprimandsTab({ roster, rosterState, onReloadRoster, initialMemberId, o
   const [days, setDays] = useState("30");
   const [reason, setReason] = useState("");
   const [comment, setComment] = useState("");
-  const [author, setAuthor] = useState(PANEL_STAFF[0].name);
+  const [author, setAuthor] = useState("");
   const [pendingRevoke, setPendingRevoke] = useState(null);
   const [revokeReason, setRevokeReason] = useState("");
   const [revokeError, setRevokeError] = useState("");
@@ -2053,15 +2049,13 @@ function ReprimandsTab({ roster, rosterState, onReloadRoster, initialMemberId, o
             />
           </div>
           <div className="inline-form">
-            <select
+            <input
+              type="text"
               value={author}
               onChange={(event) => setAuthor(event.target.value)}
+              placeholder="Кто выдал выговор"
               aria-label="Кто выдал выговор"
-            >
-              {PANEL_STAFF.map((staff) => (
-                <option key={staff.id} value={staff.name}>{staff.name}</option>
-              ))}
-            </select>
+            />
             <button type="button" className="btn btn-sm" onClick={submit} disabled={busy === "create"}>
               {busy === "create" ? "ФИКСИРУЕМ" : "ЗАФИКСИРОВАТЬ"}
             </button>
@@ -2314,9 +2308,9 @@ function AnnouncementsTab({ onOpenTab }) {
     if (!announcers.length) return;
 
     setAnnouncer((current) => {
+      if (current) return current;
       const saved = window.localStorage.getItem(ANNOUNCER_STORAGE) || "";
-      const candidate = current || saved;
-      return announcers.some((entry) => entry.id === candidate) ? candidate : announcers[0].id;
+      return saved || announcers[0]?.id || "";
     });
   }, [announcers]);
 
@@ -2556,16 +2550,13 @@ function AnnouncementsTab({ onOpenTab }) {
           </div>
 
           <div className="inline-form">
-            <select
+            <input
+              type="text"
               value={announcer}
               onChange={(event) => changeAnnouncer(event.target.value)}
+              placeholder="Кто объявляет ивент"
               aria-label="Кто объявляет ивент"
-              disabled={!announcers.length}
-            >
-              {announcers.map((entry) => (
-                <option key={entry.id} value={entry.id}>{entry.label}</option>
-              ))}
-            </select>
+            />
             <button type="button" className="btn btn-sm" onClick={publish} disabled={busy === "publish"}>
               {busy === "publish" ? "ПУБЛИКУЕМ" : "ОБЪЯВИТЬ В КАНАЛ"}
             </button>
@@ -2579,16 +2570,9 @@ function AnnouncementsTab({ onOpenTab }) {
 
         <div className="stack">
           <div className="card">
-            <span className="mono label">ДОСТУП К ОБЪЯВЛЕНИЯМ</span>
-            <div className="filters">
-              {announcers.map((entry) => (
-                <span className="chip" key={entry.id}>{entry.label}</span>
-              ))}
-              {!announcers.length ? <span className="mono muted">ЗАГРУЖАЕМ…</span> : null}
-            </div>
+            <span className="mono label">КАНАЛ ОБЪЯВЛЕНИЙ</span>
             <p className="mono muted">
-              Канал: #{channel.channelId || "—"}. Публиковать может только инструктор из списка —
-              сервер отклонит чужое имя.
+              Канал: #{channel.channelId || "—"}. Введите имя инструктора, который объявляет ивент.
             </p>
           </div>
 
@@ -2770,7 +2754,7 @@ const reportDefaults = () => ({
   body: "",
   attendees: "",
   photos: "",
-  author: PANEL_STAFF[0].name
+      author: ""
 });
 
 function ReportsTab() {
@@ -2982,11 +2966,13 @@ function ReportsTab() {
           </div>
 
           <div className="inline-form">
-            <select value={form.author} onChange={(event) => update("author", event.target.value)} aria-label="Подпись">
-              {PANEL_STAFF.map((staff) => (
-                <option key={staff.id} value={staff.name}>{staff.name}</option>
-              ))}
-            </select>
+            <input
+              type="text"
+              value={form.author}
+              onChange={(event) => update("author", event.target.value)}
+              placeholder="Подпись"
+              aria-label="Подпись"
+            />
             <button type="button" className="chip chip-warn" onClick={insertTemplate}>
               ВСТАВИТЬ ШАБЛОН
             </button>
