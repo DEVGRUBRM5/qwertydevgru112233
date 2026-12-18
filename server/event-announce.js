@@ -11,7 +11,7 @@ const DEFAULT_CHANNEL_ID = "1572888021634654218";
 // Инструкторы, которым разрешено объявлять ивенты. userId — точный Discord ID,
 // чтобы отмечать автора без поиска по нику (поиск остаётся запасным вариантом).
 export const DEFAULT_ANNOUNCERS = [
-  { name: "shvartz", label: "Shvartz", userId: "724886723082977290", aliases: [] },
+  { name: "mac", label: "MAC", userId: "953174293351632896", aliases: [] },
   { name: "zarmetik", label: "ZarMetik", userId: "1559200378657050660", aliases: [] },
   {
     name: "cagmonstervoid",

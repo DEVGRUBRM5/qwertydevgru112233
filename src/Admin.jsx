@@ -2984,7 +2984,7 @@ function ReportsTab() {
               value={form.attendees}
               onChange={(event) => update("attendees", event.target.value)}
               rows="4"
-              placeholder={"Shvartz\nZarMetik\nVoid"}
+              placeholder="Позывные участников"
             />
           </label>
 
