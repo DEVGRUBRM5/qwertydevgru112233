@@ -220,7 +220,7 @@ export async function createEvent({ name, date, type, points, description, autho
     description: text(description, 300),
     author: text(author, 60) || "ПАНЕЛЬ",
     time: eventTime,
-    announcer: text(announcer, 60).toLowerCase(),
+    announcer: text(announcer, 60),
     at: new Date().toISOString()
   };
 
@@ -247,7 +247,7 @@ export async function setEventAnnouncement(eventId, announcement) {
       channelId: text(announcement?.channelId, 30),
       messageId: text(announcement?.messageId, 30),
       messageUrl: text(announcement?.messageUrl, 300),
-      announcer: text(announcement?.announcer || event.announcer, 60).toLowerCase(),
+      announcer: text(announcement?.announcer || event.announcer, 60),
       error: text(announcement?.error, 300)
     }
   };

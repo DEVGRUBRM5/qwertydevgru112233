@@ -1,11 +1,8 @@
 /**
  * Публикация объявлений об ивентах в канале деплойментов.
  *
- * Доступ к объявлениям есть только у инструкторов из EVENT_ANNOUNCERS
- * (по умолчанию shvartz, zarmetik, cagmonstervoid). Панель целиком закрыта
- * паролем, поэтому этот список — дополнительный фильтр по имени объявляющего,
- * а не вход в систему. Discord-токен бота не даёт проверить, кто именно сидит
- * за панелью; для настоящей авторизации нужен OAuth2 Discord.
+ * Инструктор сам вводит свой позывной. Известные позывные из EVENT_ANNOUNCERS
+ * отмечаются настоящим Discord-упоминанием, остальные выводятся текстом.
  */
 import { loadLocalEnv } from "./env.js";
 
@@ -58,14 +55,6 @@ export const eventAnnouncers = () => {
 
   const entries = tokens.map(normalizeAnnouncer).filter(Boolean);
   return entries.filter((entry, index) => entries.findIndex((item) => item.id === entry.id) === index);
-};
-
-export const isEventAnnouncer = (name) => {
-  const needle = String(name || "").trim().toLowerCase();
-  return (
-    Boolean(needle) &&
-    eventAnnouncers().some((entry) => entry.id === needle || entry.aliases.includes(needle))
-  );
 };
 
 export const isAnnounceConfigured = () => {
@@ -267,20 +256,10 @@ async function postAnnouncement(payload) {
 
 /** Отметка «старт» или «финиш» ивента в канале деплойментов. */
 export async function announceEventPhase(event, { announcer, phase } = {}) {
-  const name = String(announcer || "").trim().toLowerCase();
+  const typed = String(announcer || "").trim();
   const key = phase === "finish" ? "finish" : "start";
-
-  if (!isEventAnnouncer(name)) {
-    return {
-      status: "failed",
-      at: new Date().toISOString(),
-      channelId: announceChannelId(),
-      error: `Отмечать старт и финиш могут только: ${eventAnnouncers().map((entry) => entry.label).join(", ")}.`
-    };
-  }
-
-  const host = await resolveAnnouncer(name);
-  return postAnnouncement(buildEventPhaseAnnouncement(event, name, host, key));
+  const host = await resolveAnnouncer(typed.toLowerCase());
+  return postAnnouncement(buildEventPhaseAnnouncement(event, typed, host, key));
 }
 
 /**
@@ -288,19 +267,7 @@ export async function announceEventPhase(event, { announcer, phase } = {}) {
  * @returns {{status: "sent"|"failed", at: string, channelId: string, messageId?: string, messageUrl?: string, error?: string}}
  */
 export async function announceEvent(event, { announcer } = {}) {
-  const channelId = announceChannelId();
-  const at = new Date().toISOString();
-  const name = String(announcer || "").trim().toLowerCase();
-
-  if (!isEventAnnouncer(name)) {
-    return {
-      status: "failed",
-      at,
-      channelId,
-      error: `Объявлять ивенты могут только: ${eventAnnouncers().map((entry) => entry.label).join(", ")}.`
-    };
-  }
-
-  const host = await resolveAnnouncer(name);
-  return postAnnouncement(buildEventAnnouncement(event, name, host));
+  const typed = String(announcer || "").trim();
+  const host = await resolveAnnouncer(typed.toLowerCase());
+  return postAnnouncement(buildEventAnnouncement(event, typed, host));
 }

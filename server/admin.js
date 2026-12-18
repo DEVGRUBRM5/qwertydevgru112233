@@ -47,9 +47,7 @@ import {
   announceChannelId,
   announceEvent,
   announceEventPhase,
-  eventAnnouncers,
-  isAnnounceConfigured,
-  isEventAnnouncer
+  isAnnounceConfigured
 } from "./event-announce.js";
 import {
   logPoints,
@@ -570,7 +568,6 @@ export async function handleAdminEvents({}) {
         configured: true,
         events,
         types: EVENT_TYPES,
-        announcers: eventAnnouncers(),
         announceChannel: { channelId: announceChannelId(), configured: isAnnounceConfigured() }
       }
     };
@@ -584,16 +581,10 @@ export async function handleAdminEventCreate({ payload }) {
   // Объявление — отдельный режим: создание ивента без публикации в Discord
   // (вкладка «БАЛЛЫ») не требует имени инструктора.
   const withAnnouncement = payload?.announce === true;
-  const announcer = String(payload?.announcer || "").trim().toLowerCase();
+  const announcer = String(payload?.announcer || "").trim();
 
-  if (withAnnouncement && !isEventAnnouncer(announcer)) {
-    return {
-      status: 403,
-      body: {
-        ok: false,
-        error: `Объявлять ивенты могут только: ${eventAnnouncers().map((entry) => entry.label).join(", ")}.`
-      }
-    };
+  if (withAnnouncement && !announcer) {
+    return { status: 400, body: { ok: false, error: "Укажите, кто объявляет ивент." } };
   }
 
   try {
@@ -648,15 +639,9 @@ export async function handleAdminEventCreate({ payload }) {
  */
 export async function handleAdminEventAnnounce({ eventId, payload }) {
 
-  const announcer = String(payload?.announcer || "").trim().toLowerCase();
-  if (!isEventAnnouncer(announcer)) {
-    return {
-      status: 403,
-      body: {
-        ok: false,
-        error: `Объявлять ивенты могут только: ${eventAnnouncers().map((entry) => entry.label).join(", ")}.`
-      }
-    };
+  const announcer = String(payload?.announcer || "").trim();
+  if (!announcer) {
+    return { status: 400, body: { ok: false, error: "Укажите, кто объявляет ивент." } };
   }
 
   if (!eventId) {

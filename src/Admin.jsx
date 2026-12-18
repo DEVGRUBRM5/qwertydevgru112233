@@ -16,8 +16,6 @@ const FILTER_LABELS = { ALL: "ВСЕ", ...STATUS_LABELS };
 
 const AUTO_REFRESH_MS = 30_000;
 
-// Сотрудники с доступом к панели: выговаривает и начисляет конкретный человек,
-// а не безличная «ПАНЕЛЬ».
 const formatStamp = (iso) => {
   if (!iso) return "—";
   try {
@@ -770,7 +768,7 @@ function MembersTab({ roster, state, error, onReload, onPatchMember, initialSele
   const [delta, setDelta] = useState("10");
   const [reason, setReason] = useState("");
   const [comment, setComment] = useState("");
-  const [pointsAuthor, setPointsAuthor] = useState(PANEL_STAFF[0].name);
+  const [pointsAuthor, setPointsAuthor] = useState("");
   const [copied, setCopied] = useState("");
   const [confirmTransaction, setConfirmTransaction] = useState("");
   const copyTimer = useRef(0);
@@ -2330,7 +2328,7 @@ function AnnouncementsTab({ onOpenTab }) {
       return;
     }
     if (!announcer) {
-      setError("Выберите, кто объявляет ивент.");
+      setError("Укажите, кто объявляет ивент.");
       return;
     }
 
@@ -2366,7 +2364,7 @@ function AnnouncementsTab({ onOpenTab }) {
 
   const resend = async (event) => {
     if (!announcer) {
-      setError("Выберите, кто объявляет ивент.");
+      setError("Укажите, кто объявляет ивент.");
       return;
     }
 
@@ -2391,7 +2389,7 @@ function AnnouncementsTab({ onOpenTab }) {
 
   const phase = async (event, action) => {
     if (!announcer) {
-      setError("Выберите инструктора — он будет отмечен в сообщении.");
+      setError("Укажите, кто объявляет ивент.");
       return;
     }
 
